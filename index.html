@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lorraine & Marg — Norway & Scandinavia 2027</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1A2B4B;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --teal-mid: #1D9E75;
+    --amber: #854F0B;
+    --amber-light: #FAEEDA;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --green: #3B6D11;
+    --green-light: #EAF3DE;
+    --purple: #3C3489;
+    --purple-light: #EEEDFE;
+    --pink: #993556;
+    --pink-light: #FBEAF0;
+    --gray: #5F5E5A;
+    --gray-light: #F4F2ED;
+    --border: #E2DDD5;
+    --text: #1A1A18;
+    --text-mid: #52514E;
+    --text-muted: #898781;
+    --bg: #FAFAF8;
+    --white: #FFFFFF;
+    --flagged: #FFF3CD;
+    --flagged-border: #E6C84A;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .page-header {
+    background: var(--navy);
+    color: white;
+    padding: 2rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .page-header h1 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
+  .page-header p { font-size: 0.95rem; opacity: 0.7; margin-top: 3px; }
+  .header-stats { display: flex; gap: 2rem; }
+  .hstat { text-align: center; }
+  .hstat-val { font-size: 1.5rem; font-weight: 600; }
+  .hstat-label { font-size: 0.75rem; opacity: 0.65; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* SECTION */
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin: 2rem 0 0.75rem;
+  }
+
+  /* CITY LEGEND */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--text-mid);
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* DAY CARDS */
+  .day-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: box-shadow 0.15s;
+  }
+  .day-card.flagged {
+    border-color: var(--flagged-border);
+    background: var(--flagged);
+  }
+  .day-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .day-card.travel-day {
+    border-color: #B8D4F0;
+    background: #F0F6FF;
+  }
+  .day-card.travel-day .day-header { background: #EAF2FC; }
+  .day-card.travel-day .day-body { background: #F0F6FF; border-top-color: #C8DEFA; }
+  .day-card.booked {
+    border-color: #A8D5B5;
+    background: #F2FBF5;
+  }
+  .day-card.booked .day-header { background: #E8F7EE; }
+  .day-card.booked .day-body { background: #F2FBF5; border-top-color: #A8D5B5; }
+  .day-card.booked .day-title { color: #1A5C34; }
+  .booked-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: #1D9E75;
+    color: white;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+  .cost-table .confirmed-row td { color: #1A5C34; font-weight: 500; }
+  .cost-table .confirmed-row td:first-child::before { content: "✓ "; }
+  .day-card.travel-day .day-title { color: #1A4A8A; }
+  .travel-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: #1A4A8A;
+    color: white;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-num {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    min-width: 42px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .day-date {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    min-width: 82px;
+  }
+  .city-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    min-width: 90px;
+    text-align: center;
+  }
+  .day-title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text);
+    flex: 1;
+  }
+  .day-cost {
+    font-size: 0.75rem;
+    color: var(--text-mid);
+    text-align: right;
+    white-space: nowrap;
+    max-width: 220px;
+  }
+  .day-actions { display: flex; gap: 6px; align-items: center; }
+  .flag-btn {
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    color: var(--text-mid);
+    transition: all 0.1s;
+    white-space: nowrap;
+  }
+  .flag-btn:hover { background: var(--flagged); border-color: var(--flagged-border); }
+  .day-card.flagged .flag-btn {
+    background: var(--flagged-border);
+    border-color: var(--flagged-border);
+    color: #5c4a00;
+  }
+  .chevron {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    transition: transform 0.15s;
+    min-width: 12px;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  .day-body {
+    padding: 10px 16px 14px 156px;
+    border-top: 1px solid var(--border);
+    background: var(--gray-light);
+  }
+  .day-card.flagged .day-body {
+    background: #FFF9E6;
+    border-top-color: var(--flagged-border);
+  }
+  .day-body ul { list-style: none; }
+  .day-body ul li {
+    font-size: 0.9rem;
+    color: var(--text-mid);
+    padding: 3px 0;
+    display: flex;
+    gap: 8px;
+  }
+  .day-body ul li::before {
+    content: "–";
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .day-body ul li.highlight { color: var(--teal); font-weight: 500; }
+  .day-body ul li.highlight::before { content: "★"; color: var(--teal); }
+
+  .note-area {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .note-area label { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; padding-top: 6px; }
+  .note-area textarea {
+    flex: 1;
+    font-size: 0.85rem;
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    resize: vertical;
+    min-height: 36px;
+    background: white;
+    color: var(--text);
+  }
+  .note-area textarea::placeholder { color: var(--text-muted); }
+
+  /* COST TABLE */
+  .cost-table-wrap {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .cost-table { width: 100%; border-collapse: collapse; }
+  .cost-table thead th {
+    padding: 10px 14px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    background: var(--gray-light);
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .cost-table thead th:last-child { text-align: right; }
+  .cost-table .cat-row td {
+    padding: 10px 14px 5px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-mid);
+    background: var(--gray-light);
+    border-top: 1px solid var(--border);
+  }
+  .cost-table .item-row td {
+    padding: 7px 14px;
+    font-size: 0.88rem;
+    color: var(--text-mid);
+    border-bottom: 1px solid #F0EDE8;
+  }
+  .cost-table .item-row td:last-child {
+    text-align: right;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .cost-table .total-row td {
+    padding: 12px 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--navy);
+    color: white;
+  }
+  .cost-table .total-row td:last-child { text-align: right; }
+  .cost-table .subtotal-row td {
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    border-top: 2px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .cost-table .subtotal-row td:last-child { text-align: right; }
+
+  /* BUDGET BAR */
+  .budget-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 12px;
+  }
+  .budget-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .budget-top span:first-child { font-size: 0.9rem; font-weight: 500; }
+  .budget-top span:last-child { font-size: 0.82rem; color: var(--text-muted); }
+  .bar-track {
+    height: 12px;
+    background: var(--gray-light);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--teal-mid);
+    border-radius: 6px;
+    transition: width 0.4s ease;
+  }
+  .budget-bottom { display: flex; justify-content: space-between; margin-top: 6px; }
+  .budget-bottom span { font-size: 0.8rem; }
+  .budget-remaining { color: var(--teal); font-weight: 500; }
+
+  /* SIMPLIFY OPTIONS */
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .option-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    transition: all 0.15s;
+  }
+  .option-card.selected {
+    border-color: var(--teal);
+    background: var(--teal-light);
+  }
+  .option-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .saving-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--teal-light);
+    color: var(--teal);
+  }
+  .option-card.selected .saving-badge { background: var(--teal-mid); color: white; }
+  .option-toggle {
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--border);
+    position: relative;
+    cursor: pointer;
+    border: none;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .option-toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: white;
+    transition: transform 0.15s;
+  }
+  .option-card.selected .option-toggle { background: var(--teal-mid); }
+  .option-card.selected .option-toggle::after { transform: translateX(16px); }
+  .option-title { font-size: 0.88rem; font-weight: 500; margin-bottom: 4px; }
+  .option-desc { font-size: 0.82rem; color: var(--text-mid); }
+
+  /* PRINT */
+  @media print {
+    .flag-btn, .note-area { display: none; }
+    .day-body { display: block !important; }
+    .chevron { display: none; }
+    body { font-size: 13px; }
+    .page-header { background: var(--navy) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .day-date, .day-cost { display: none; }
+    .day-body { padding-left: 1rem; }
+    .header-stats { display: none; }
+  }
+  /* MAP */
+  #trip-map { height: 460px; border-radius: 10px; border: 1px solid var(--border); overflow: hidden; z-index: 0; }
+  .leaflet-popup-content-wrapper { border-radius: 10px !important; box-shadow: 0 4px 16px rgba(0,0,0,0.12) !important; border: 1px solid var(--border); }
+  .leaflet-popup-content { margin: 14px 16px !important; }
+  .leaflet-popup-tip-container { display: none; }
+  .map-note { font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; }
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <h1>Lorraine &amp; Marg — Norway &amp; Scandinavia</h1>
+    <p>Jan–Feb 2027 &nbsp;·&nbsp; Planned itinerary for review</p>
+  </div>
+  <div class="header-stats">
+    <div class="hstat">
+      <div class="hstat-val">23</div>
+      <div class="hstat-label">Days</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-val">7</div>
+      <div class="hstat-label">Cities</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- MAP -->
+  <p class="section-label" style="margin-top:1.5rem">Trip map</p>
+  <div id="trip-map"></div>
+  <p class="map-note">Click any numbered marker for details &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Requires internet connection for map tiles</p>
+
+  <!-- LEGEND -->
+  <p class="section-label">City colour guide</p>
+  <div class="legend">
+    <div class="legend-item"><span class="legend-dot" style="background:#854F0B"></span>Bangkok</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#185FA5"></span>Helsinki</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#0F6E56"></span>Tromsø</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#3B6D11"></span>Bergen</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#3C3489"></span>Oslo</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#993556"></span>Copenhagen</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#5F5E5A"></span>Bristol / travel</div>
+    <span style="font-size:0.78rem;color:var(--text-muted);margin-left:8px">· Click any day to expand &nbsp;· Use "Flag" to mark things for discussion</span>
+  </div>
+
+  <!-- ITINERARY -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin:2rem 0 0.75rem;">
+    <p class="section-label" style="margin:0">Day-by-day itinerary</p>
+    <button id="expand-all-btn" onclick="toggleAllDays()" style="font-size:0.78rem;font-weight:500;padding:5px 14px;border-radius:6px;border:1px solid var(--border);background:var(--white);cursor:pointer;color:var(--text-mid);">Expand all</button>
+  </div>
+  <div id="itinerary"></div>
+
+  <!-- COST BREAKDOWN -->
+  <p class="section-label">Cost breakdown (estimates per person, AUD)</p>
+  <div class="cost-table-wrap">
+    <table class="cost-table">
+      <thead>
+        <tr><th>Item</th><th style="text-align:right">Per person</th><th style="text-align:right">Both (×2)</th></tr>
+      </thead>
+      <tbody id="cost-tbody"></tbody>
+    </table>
+  </div>
+
+
+  <!-- SIMPLIFICATION OPTIONS -->
+  <p class="section-label">Simplification options — toggle to see revised cost</p>
+  <div class="options-grid" id="options-grid"></div>
+
+  <p style="font-size:0.75rem;color:var(--text-muted);margin-top:2rem;line-height:1.6">
+    All prices in AUD. Estimates based on 2026 data — 2027 fares and rates may vary. Accommodation costs are per person (twin share). Bangkok is a technical stop only — no hotel. Helsinki is 4 nights including the arrival/recovery day. The return flight (LHR→MEL) is estimated at A$2,600pp and not yet priced. Bristol arrival is Sat 20 Feb. Notes saved in your browser only.
+  </p>
+
+</div>
+
+<script>
+const CITIES = {
+  travel:     { bg:"#F4F2ED", text:"#5F5E5A", label:"Travel day" },
+  bangkok:    { bg:"#FAEEDA", text:"#854F0B", label:"Bangkok" },
+  helsinki:   { bg:"#E6F1FB", text:"#185FA5", label:"Helsinki" },
+  tromso:     { bg:"#E1F5EE", text:"#0F6E56", label:"Tromsø" },
+  bergen:     { bg:"#EAF3DE", text:"#3B6D11", label:"Bergen" },
+  oslo:       { bg:"#EEEDFE", text:"#3C3489", label:"Oslo" },
+  copenhagen: { bg:"#FBEAF0", text:"#993556", label:"Copenhagen" },
+  bristol:    { bg:"#F4F2ED", text:"#5F5E5A", label:"Bristol" },
+};
+
+const DAYS = [
+  { n:1,  date:"Fri 29 Jan", city:"travel",     title:"Depart Melbourne", booked:true,
+    items:[{t:"Finnair AY146 departs Melbourne 3:35pm"},{t:"Economy Classic — 23kg checked bag included"},{t:"Connects Bangkok (technical stop) → Helsinki → Tromsø on separate leg"}], cost:"" },
+  { n:2,  date:"Sat 30 Jan", city:"helsinki",   title:"Arrive Helsinki — recovery day", booked:true,
+    items:[{t:"Arrive Helsinki Vantaa (HEL) 06:05 after 23h 30min of travel"},{t:"Bangkok was a 1h 45min technical stop — stayed on same plane"},{t:"Check into hotel (store bags if room not ready until afternoon)"},{t:"Rest, short walk, early night — this is a recovery day, not sightseeing"}], cost:"Hotel: ~A$440/twin night" },
+  { n:3,  date:"Sun 31 Jan", city:"helsinki",   title:"Helsinki — day 1",
+    items:[{t:"Temppeliaukio Rock Church (unique — literally built into a rock)"},{t:"Helsinki Cathedral and Senate Square"},{t:"Old Market Hall — coffee and Finnish pastries"},{t:"Design District walk — compact and easy underfoot"}], cost:"" },
+  { n:4,  date:"Mon 1 Feb",  city:"helsinki",   title:"Helsinki — day 2",
+    items:[{t:"★ Suomenlinna Sea Fortress — UNESCO World Heritage, 15-min ferry from Market Square",s:true},{t:"Explore the island fortress and sea views"},{t:"Ateneum Art Museum — Finland's national gallery"},{t:"Evening dinner in Helsinki"}], cost:"" },
+  { n:5,  date:"Tue 2 Feb",  city:"helsinki",   title:"Helsinki — day 3",
+    items:[{t:"Kamppi Chapel (Chapel of Silence)"},{t:"Browse the Design District for Nordic gifts"},{t:"Early dinner and early night — 04:30 wake-up tomorrow for the flight"},{t:"Bags packed and ready the night before"}], cost:"" },
+  { n:6,  date:"Wed 3 Feb",  city:"tromso",     title:"Helsinki → Tromsø — settle in", booked:true,
+    items:[{t:"Wake up ~04:30, hotel breakfast if available"},{t:"Nordic Reg for Finnair AY935 departs 07:35 — direct, 2h 00min"},{t:"Arrive Tromsø 08:35 — a full day to settle in and rest"},{t:"Gentle explore of Tromsø town centre — Arctic Cathedral, waterfront"},{t:"Early night — first aurora chase is tomorrow evening"}], cost:"✓ BOOKED — included in Finnair ticket · Hotel ~A$720/twin night" },
+  { n:7,  date:"Thu 4 Feb",  city:"tromso",     title:"Tromsø — aurora chase night 1",
+    items:[{t:"Slow morning — well rested after yesterday's travel day"},{t:"Polar Museum visit"},{t:"Tromsø town centre at leisure"},{t:"★ Chasing Lights minibus chase (pickup 5:20pm, returns midnight–4am)",s:true}], cost:"Chase: ~A$340pp" },
+  { n:8,  date:"Fri 5 Feb",  city:"tromso",     title:"Tromsø — Brim Explorer + chase night 2",
+    items:[{t:"Late start — recovering from night chase"},{t:"Brim Explorer catamaran fjord cruise (recommended by Lorraine's friend!)"},{t:"Warm lunch in town"},{t:"★ Chasing Lights minibus night 2 (multi-chase discount applies)",s:true}], cost:"Brim Explorer ~A$215pp · Chase ~A$340pp" },
+  { n:9,  date:"Sat 6 Feb",  city:"tromso",     title:"Tromsø — cable car + chase night 3",
+    items:[{t:"Late start as always"},{t:"Fjellheisen cable car + taxi — aim for blue-hour sunset (~1:30pm)"},{t:"Panoramic views across Tromsø and the archipelago"},{t:"★ Chasing Lights minibus night 3 (multi-chase discount)",s:true}], cost:"Cable car ~A$155pp · Chase ~A$340pp" },
+  { n:10, date:"Sun 7 Feb",  city:"tromso",     title:"Tromsø — reindeer experience",
+    items:[{t:"Reindeer sledding or snowshoe experience with Sami guides"},{t:"Gentle pace — perfect for their fitness level"},{t:"Afternoon at leisure in town"},{t:"★ Optional aurora chase night 4 — cancel 24hrs ahead if not needed",s:true}], cost:"Reindeer ~A$290pp" },
+  { n:11, date:"Mon 8 Feb",  city:"bergen",     title:"Tromsø → Bergen",
+    items:[{t:"Check out of Tromsø hotel"},{t:"Fly TOS→BGO via Oslo (~3hrs total)"},{t:"Arrive Bergen, check in central hotel"},{t:"Evening walk to Bryggen Wharf"}], cost:"Flight ~A$520pp · Hotel ~A$420/twin night" },
+  { n:12, date:"Tue 9 Feb",  city:"bergen",     title:"Bergen — day 1: Bryggen & walking tour",
+    items:[{t:"Guided walking tour of Bryggen (UNESCO World Heritage)"},{t:"Fløibanen funicular up Mt Fløyen for views over the city"},{t:"Bergen Fish Market for lunch"},{t:"Free afternoon to explore at own pace"}], cost:"Walking tour ~A$100pp" },
+  { n:13, date:"Wed 10 Feb", city:"bergen",     title:"Bergen — day 2: Flåm Railway & Fjords",
+    items:[{t:"Full day excursion from Bergen"},{t:"★ Flåm Railway scenic descent — voted world's most beautiful train journey",s:true},{t:"Nærøyfjord cruise"},{t:"Gudvangen Viking Village"},{t:"Return to Bergen by evening"}], cost:"Day trip ~A$360pp" },
+  { n:14, date:"Thu 11 Feb", city:"bergen",     title:"Bergen — day 3: Grieg & local culture",
+    items:[{t:"★ Troldhaugen — Edvard Grieg's home and museum (20 min by bus)",s:true},{t:"Bryggens Museum — Viking-era artefacts from Bergen's founding"},{t:"Afternoon at leisure — browse Bergen's shops and cafes"},{t:"Relaxed evening before flying to Oslo tomorrow"}], cost:"" },
+  { n:15, date:"Fri 12 Feb", city:"oslo",       title:"Bergen → Oslo",
+    items:[{t:"Morning free in Bergen"},{t:"Fly BGO→OSL ~1hr (or express train 4.5hrs — very scenic)"},{t:"Arrive Oslo, check in"},{t:"Karl Johans gate evening walk"}], cost:"Flight ~A$220pp · Hotel ~A$520/twin night" },
+  { n:16, date:"Sat 13 Feb", city:"oslo",       title:"Oslo — day 1",
+    items:[{t:"★ Viking Ship Museum — unmissable",s:true},{t:"Vigeland Sculpture Park — free, outdoors, 200+ sculptures"},{t:"Aker Brygge waterfront for lunch"},{t:"Oslo Opera House — walk on the roof (free)"}], cost:"Oslo Pass 2 days ~A$155pp (museums + transport)" },
+  { n:17, date:"Sun 14 Feb", city:"oslo",       title:"Oslo — day 2",
+    items:[{t:"Munch Museum (The Scream)"},{t:"Akershus Fortress — medieval castle above the harbour"},{t:"Grünerløkka neighbourhood for lunch and local shops"},{t:"Afternoon at leisure"}], cost:"" },
+  { n:18, date:"Mon 15 Feb", city:"oslo",       title:"Oslo — day 3: Polar exploration & art",
+    items:[{t:"★ Fram Museum — the world's greatest polar exploration ship",s:true},{t:"National Museum — Norway's largest art collection (new building, opened 2022)"},{t:"Nobel Peace Center (short visit, very moving)"},{t:"Final Oslo dinner — try a traditional Norwegian restaurant"}], cost:"" },
+  { n:19, date:"Tue 16 Feb", city:"copenhagen", title:"Oslo → Copenhagen",
+    items:[{t:"Morning free in Oslo"},{t:"Fly OSL→CPH ~1.5hrs"},{t:"Arrive Copenhagen, check in central hotel"},{t:"Nyhavn canal walk for dinner — colourful, iconic"}], cost:"Flight ~A$250pp · Hotel ~A$400/twin night" },
+  { n:20, date:"Wed 17 Feb", city:"copenhagen", title:"Copenhagen — day 1",
+    items:[{t:"The Little Mermaid"},{t:"Amalienborg Palace — changing of the guard at 12pm"},{t:"Strøget pedestrian shopping street"},{t:"Torvehallerne food market for lunch"}], cost:"" },
+  { n:21, date:"Thu 18 Feb", city:"copenhagen", title:"Copenhagen — day 2: Kronborg Castle",
+    items:[{t:"★ Day trip to Kronborg Castle in Helsingør — Hamlet's castle, 45min by train",s:true},{t:"Explore the castle and harbour views"},{t:"Design Museum Danmark (afternoon)"},{t:"Dinner in the city"}], cost:"Kronborg trip ~A$160pp" },
+  { n:22, date:"Fri 19 Feb", city:"copenhagen", title:"Copenhagen — day 3: Rosenborg & Louisiana",
+    items:[{t:"★ Louisiana Museum of Modern Art — 45min by train, world-renowned",s:true},{t:"Rosenborg Castle and the Royal Crown Jewels"},{t:"Farewell Scandinavian dinner"},{t:"Pack for final travel day tomorrow"}], cost:"Louisiana + Rosenborg ~A$80pp" },
+  { n:23, date:"Sat 20 Feb", city:"bristol",    title:"Copenhagen → Bristol",
+    items:[{t:"Fly CPH→BRS ~2hrs (Ryanair, easyJet, or SAS)"},{t:"Arrive Bristol"},{t:"Own arrangements from here — family and friends"}], cost:"Flight ~A$350pp" },
+];
+
+const BASE_COSTS = [
+  { cat:"Flights", rows:[
+    ["MEL→HEL (AY146) + HEL→TOS (AY935) — CONFIRMED & PAID", 1491, true],
+    ["TOS→BGO via Oslo (Norwegian/Widerøe)", 520, false],
+    ["BGO→OSL (flight or train)", 220, false],
+    ["OSL→CPH (flight or train)", 250, false],
+    ["CPH→BRS (Ryanair/easyJet/SAS)", 350, false],
+    ["Return: LHR→MEL (estimate, one-way premium)", 2600, false],
+  ]},
+  { cat:"Accommodation (per person, twin share)", rows:[
+    ["Helsinki — 4 nights (central 4-star, ~A$220pp/night, incl. recovery arrival day)", 880],
+    ["Tromsø — 5 nights (central hotel, aurora peak season, ~A$360pp/night)", 1800],
+    ["Bergen — 4 nights (central hotel, Feb is off-peak, ~A$210pp/night)", 840],
+    ["Oslo — 4 nights (central hotel, Feb is off-peak, ~A$260pp/night)", 1040],
+    ["Copenhagen — 4 nights (central hotel, Feb is cheapest month, ~A$200pp/night)", 800],
+  ]},
+  { cat:"Tours & experiences", rows:[
+    ["Chasing Lights minibus aurora tour ×3 nights", 1020],
+    ["Brim Explorer catamaran (Tromsø fjord cruise)", 215],
+    ["Fjellheisen cable car + taxi transfer (Tromsø)", 155],
+    ["Reindeer or snowshoe experience with Sami guides (Tromsø)", 290],
+    ["Bergen guided walking tour", 100],
+    ["Flåm Railway & Nærøyfjord full day trip", 360],
+    ["Oslo Pass — 2 days (all museums + public transport)", 155],
+    ["Copenhagen sights, Kronborg & Louisiana Museum", 240],
+  ]},
+  { cat:"Food & daily spending", rows:[
+    ["Helsinki 4 days (~A$160/day — Day 1 is light, recovery day)", 640],
+    ["Tromsø 5 days (~A$200/day — Norway is expensive)", 1000],
+    ["Bergen 4 days (~A$190/day)", 760],
+    ["Oslo 4 days (~A$210/day — most expensive city)", 840],
+    ["Copenhagen 4 days (~A$160/day)", 640],
+  ]},
+  { cat:"Other", rows:[
+    ["Travel insurance — senior comprehensive policy (70s, 23 days, Europe)", 1050],
+    ["Checked bag fees — 5 internal European legs (~A$70/bag/flight)", 350],
+    ["City transport & airport transfers (Helsinki, Oslo, Bergen, Bristol)", 250],
+  ]},
+];
+
+const SIMPLIFY_OPTIONS = [
+  { id:"no_cph",  label:"Drop Copenhagen",           saving:1790, desc:"Fly OSL→BRS direct instead. Saves 4 nights' accommodation, 2 flights, and 4 days' food. Still 5 great cities." },
+  { id:"no_hel2", label:"Skip Helsinki city stay",  saving:980,  desc:"Stay at airport hotel Sat night only, fly TOS Monday instead. Saves 3 hotel nights + 3 days food. Removes Suomenlinna and city days." },
+  { id:"chase2",  label:"2 aurora chases, not 3",    saving:340,  desc:"Book 3, keep 2. The free 24hr cancellation policy means this is risk-free — cancel the 3rd if satisfied." },
+  { id:"prem_eco",label:"Upgrade to Premium Economy",saving:-1103,desc:"Costs A$1,103 more pp on the main MEL→HEL flight, but makes 26+ hours in the air much more comfortable." },
+];
+
+let expanded = {};
+let flagged = {};
+let selected = {};
+
+function calcTotal() {
+  let t = 0;
+  BASE_COSTS.forEach(c => c.rows.forEach(r => t += r[1]));
+  if (selected.no_cph)  t -= 1790;
+  if (selected.no_hel2) t -= 760;
+  if (selected.chase2)  t -= 340;
+  if (selected.prem_eco) t += 1103;
+  const cont = Math.round(t * 0.1);
+  return { sub: t, contingency: cont, total: t + cont };
+}
+
+function renderItinerary() {
+  const el = document.getElementById("itinerary");
+  el.innerHTML = DAYS.map((d, i) => {
+    const c = CITIES[d.city];
+    const isOpen = expanded[i];
+    const isFlagged = flagged[i];
+    const isTravel = d.city === "travel" || d.title.includes("→");
+    const isBooked = d.booked === true;
+    const items = d.items.map(it =>
+      `<li class="${it.s ? "highlight" : ""}">${it.t}</li>`
+    ).join("");
+    const noteKey = "note_" + i;
+    const savedNote = localStorage.getItem(noteKey) || "";
+    let cardClass = isFlagged ? "flagged" : (isBooked ? "booked travel-day" : (isTravel ? "travel-day" : ""));
+    const travelBadge = isBooked
+      ? `<span class="booked-badge">✓ Booked</span>`
+      : (isTravel ? `<span class="travel-badge">✈ Flight day</span>` : "");
+    return `
+      <div class="day-card ${cardClass}" id="card-${i}">
+        <div class="day-header" onclick="toggleDay(${i})">
+          <span class="day-num">Day ${d.n}</span>
+          <span class="day-date">${d.date}</span>
+          <span class="city-badge" style="background:${c.bg};color:${c.text}">${c.label}</span>
+          ${travelBadge}
+          <span class="day-title">${d.title}</span>
+          ${d.cost ? `<span class="day-cost">${d.cost}</span>` : ""}
+          <div class="day-actions" onclick="event.stopPropagation()">
+            <button class="flag-btn" onclick="toggleFlag(${i})">${isFlagged ? "★ Flagged" : "Flag"}</button>
+          </div>
+          <span class="chevron ${isOpen ? "open" : ""}">▼</span>
+        </div>
+        ${isOpen ? `
+          <div class="day-body">
+            <ul>${items}</ul>
+            <div class="note-area">
+              <label>Notes:</label>
+              <textarea placeholder="Type any questions or comments here..." onchange="saveNote(${i}, this.value)">${savedNote}</textarea>
+            </div>
+          </div>` : ""}
+      </div>`;
+  }).join("");
+}
+
+function renderCosts() {
+  const { sub, contingency, total } = calcTotal();
+  let html = "";
+  BASE_COSTS.forEach(cat => {
+    html += `<tr class="cat-row"><td colspan="3">${cat.cat}</td></tr>`;
+    cat.rows.forEach(([label, pp, confirmed]) => {
+      let adj = pp;
+      let note = "";
+      if (label.includes("CPH") && !label.includes("Oslo") && selected.no_cph) { note = " (removed)"; adj = 0; }
+      if (label.includes("Copenhagen") && selected.no_cph) { note = " (removed)"; adj = 0; }
+      if (label.includes("Helsinki — 3") && selected.no_hel2) { note = " → 1 night only"; adj = Math.round(pp/3); }
+      if (label.includes("Chasing Lights") && selected.chase2) { note = " (×2 nights)"; adj = Math.round(pp * 2/3); }
+      if (label.includes("MEL→HEL") && selected.prem_eco) { note = " → Premium Economy"; adj = pp + 1103; }
+      const strike = adj === 0 ? "text-decoration:line-through;color:var(--text-muted)" : "";
+      const confirmedStyle = confirmed ? "color:#1A5C34;font-weight:500;" : "";
+      const confirmedTag = confirmed ? `<span style="font-size:11px;background:#E8F7EE;color:#1A5C34;padding:1px 6px;border-radius:10px;font-weight:600;margin-left:6px;">✓ paid</span>` : "";
+      html += `<tr class="item-row">
+        <td style="${strike}${confirmedStyle}">${label}${confirmedTag}${note}</td>
+        <td style="${strike}${confirmedStyle}">A$${adj.toLocaleString()}</td>
+        <td style="${strike}${confirmedStyle}">A$${(adj*2).toLocaleString()}</td>
+      </tr>`;
+    });
+  });
+  html += `<tr class="item-row"><td>Contingency (10%)</td><td>A$${contingency.toLocaleString()}</td><td>A$${(contingency*2).toLocaleString()}</td></tr>`;
+  html += `<tr class="total-row"><td>Total estimate</td><td>A$${total.toLocaleString()}</td><td>A$${(total*2).toLocaleString()}</td></tr>`;
+  document.getElementById("cost-tbody").innerHTML = html;
+}
+
+function renderOptions() {
+  document.getElementById("options-grid").innerHTML = SIMPLIFY_OPTIONS.map(o => {
+    const isSel = selected[o.id];
+    const saving = o.saving > 0 ? `Save A$${o.saving.toLocaleString()}pp` : `Costs A$${Math.abs(o.saving).toLocaleString()}pp more`;
+    const tagBg = o.saving > 0 ? "var(--teal-light)" : "#FBEAF0";
+    const tagText = o.saving > 0 ? "var(--teal)" : "var(--pink)";
+    return `
+      <div class="option-card ${isSel ? "selected" : ""}" onclick="toggleOption('${o.id}')">
+        <div class="option-top">
+          <span class="saving-badge" style="${isSel ? "" : `background:${tagBg};color:${tagText}`}">${saving}</span>
+          <button class="option-toggle" aria-label="Toggle ${o.label}"></button>
+        </div>
+        <div class="option-title">${o.label}</div>
+        <div class="option-desc">${o.desc}</div>
+      </div>`;
+  }).join("");
+}
+
+window.toggleDay  = i => { expanded[i] = !expanded[i]; renderItinerary(); updateExpandBtn(); };
+
+window.toggleAllDays = () => {
+  const allOpen = DAYS.every((_, i) => expanded[i]);
+  DAYS.forEach((_, i) => { expanded[i] = !allOpen; });
+  renderItinerary();
+  updateExpandBtn();
+};
+
+function updateExpandBtn() {
+  const allOpen = DAYS.every((_, i) => expanded[i]);
+  const btn = document.getElementById("expand-all-btn");
+  if (btn) btn.textContent = allOpen ? "Collapse all" : "Expand all";
+}
+window.toggleFlag = i => { flagged[i] = !flagged[i]; renderItinerary(); };
+window.saveNote   = (i, v) => localStorage.setItem("note_" + i, v);
+window.toggleOption = id => { selected[id] = !selected[id]; renderOptions(); renderCosts(); };
+
+renderItinerary();
+renderCosts();
+renderOptions();
+
+// ── MAP ──────────────────────────────────────────────────
+const STOPS = [
+  { num:1, city:"Bangkok",     country:"Thailand", nights:0, type:"Technical stop only",
+    lat:13.690, lng:100.750, color:"#854F0B", bg:"#FAEEDA",
+    info:["1h 45min technical stop — stay on the plane","Bangkok Suvarnabhumi Airport (BKK)","Same aircraft continues to Helsinki — no disembarkation"] },
+  { num:2, city:"Helsinki",    country:"Finland",  nights:4, type:"City stay",
+    lat:60.170, lng:24.938, color:"#185FA5", bg:"#E6F1FB",
+    info:["Arrive Sat 06:05 — recovery day (Day 1)","Temppeliaukio Rock Church & Senate Square","★ Suomenlinna Sea Fortress (UNESCO) day trip"] },
+  { num:3, city:"Tromsø",      country:"Norway",   nights:5, type:"Aurora base ★",
+    lat:69.650, lng:18.956, color:"#085041", bg:"#E1F5EE",
+    info:["★ Chasing Lights aurora minibus — 3 nights","Brim Explorer catamaran fjord cruise","Fjellheisen cable car at sunset","Reindeer experience with Sami guides"] },
+  { num:4, city:"Bergen",      country:"Norway",   nights:4, type:"City stay",
+    lat:60.391, lng:5.322,  color:"#3B6D11", bg:"#EAF3DE",
+    info:["Bryggen Wharf walking tour (UNESCO World Heritage)","★ Flåm Railway & Nærøyfjord full day trip","Troldhaugen — Edvard Grieg's home"] },
+  { num:5, city:"Oslo",        country:"Norway",   nights:4, type:"City stay",
+    lat:59.914, lng:10.752, color:"#3C3489", bg:"#EEEDFE",
+    info:["★ Viking Ship Museum","Vigeland Sculpture Park (200+ sculptures, free)","Fram Museum & National Museum"] },
+  { num:6, city:"Copenhagen",  country:"Denmark",  nights:4, type:"City stay",
+    lat:55.676, lng:12.568, color:"#993556", bg:"#FBEAF0",
+    info:["Nyhavn canal walk & dinner","★ Kronborg Castle day trip (Hamlet's castle)","★ Louisiana Museum of Modern Art"] },
+  { num:7, city:"Bristol",     country:"UK",       nights:0, type:"Final destination",
+    lat:51.455, lng:-2.588, color:"#5F5E5A", bg:"#F4F2ED",
+    info:["End of planned itinerary","Family & friends visit","Fly home: London (LHR) → Melbourne"] },
+];
+
+function initMap() {
+  if (typeof L === "undefined") { setTimeout(initMap, 200); return; }
+
+  const map = L.map("trip-map", { zoomControl: true, scrollWheelZoom: true });
+
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+    attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: "abcd",
+    maxZoom: 19
+  }).addTo(map);
+
+  // Dashed route line
+  L.polyline(STOPS.map(s => [s.lat, s.lng]), {
+    color:"#1D9E75", weight:2.5, dashArray:"8,6", opacity:0.65
+  }).addTo(map);
+
+  STOPS.forEach(s => {
+    const icon = L.divIcon({
+      html: `<div style="width:36px;height:36px;border-radius:50%;background:${s.bg};border:2.5px solid ${s.color};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:${s.color};box-shadow:0 2px 8px rgba(0,0,0,0.22);font-family:-apple-system,sans-serif;cursor:pointer;">${s.num}</div>`,
+      className:"", iconSize:[36,36], iconAnchor:[18,18], popupAnchor:[0,-22]
+    });
+
+    const nightsBadge = s.nights > 0
+      ? `<span style="background:${s.bg};color:${s.color};padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;display:inline-block;margin-bottom:8px;">${s.nights} night${s.nights>1?"s":""}</span>`
+      : `<span style="background:#F4F2ED;color:#5F5E5A;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;display:inline-block;margin-bottom:8px;">${s.type}</span>`;
+
+    const infoHtml = s.info.map(i =>
+      `<div style="font-size:13px;color:#52514E;padding:3px 0;display:flex;gap:6px;"><span style="color:#B0ADA8;flex-shrink:0;">–</span>${i}</div>`
+    ).join("");
+
+    const popupHtml = `
+      <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-width:200px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div style="width:32px;height:32px;border-radius:50%;background:${s.bg};border:2.5px solid ${s.color};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:${s.color};flex-shrink:0;">${s.num}</div>
+          <div>
+            <div style="font-weight:600;font-size:15px;color:#1A1A18;line-height:1.2;">${s.city}</div>
+            <div style="font-size:11px;color:#898781;margin-top:1px;">${s.country}</div>
+          </div>
+        </div>
+        ${nightsBadge}
+        ${infoHtml}
+      </div>`;
+
+    L.marker([s.lat, s.lng], { icon })
+      .addTo(map)
+      .bindPopup(L.popup({ maxWidth:260, minWidth:220 }).setContent(popupHtml));
+  });
+
+  map.fitBounds(L.latLngBounds(STOPS.map(s => [s.lat, s.lng])), { padding:[40,40] });
+}
+
+const leafletScript = document.createElement("script");
+leafletScript.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+leafletScript.onload = initMap;
+document.head.appendChild(leafletScript);
+</script>
+</body>
+</html>
