@@ -430,7 +430,7 @@
   </div>
   <div class="header-stats">
     <div class="hstat">
-      <div class="hstat-val">23</div>
+      <div class="hstat-val">24</div>
       <div class="hstat-label">Days</div>
     </div>
     <div class="hstat">
@@ -485,7 +485,7 @@
   <div class="options-grid" id="options-grid"></div>
 
   <p style="font-size:0.75rem;color:var(--text-muted);margin-top:2rem;line-height:1.6">
-    All prices in AUD. Estimates based on 2026 data — 2027 fares and rates may vary. Accommodation costs are per person (twin share). Bangkok is a technical stop only — no hotel. Helsinki is 4 nights including the arrival/recovery day. The return flight (LHR→MEL) is estimated at A$2,600pp and not yet priced. Bristol arrival is Sat 20 Feb. Notes saved in your browser only.
+    All prices in AUD. Estimates based on 2026 data — 2027 fares and rates may vary. Accommodation costs are per person (twin share). Bangkok is a technical stop only — no hotel. Helsinki is 4 nights including the arrival/recovery day. The return flight (LHR→MEL) is estimated at A$2,600pp and not yet priced. Bristol arrival is Sun 21 Feb (Copenhagen extended to 5 nights). Notes saved in your browser only.
   </p>
 
 </div>
@@ -546,9 +546,11 @@ const DAYS = [
   { n:21, date:"Thu 18 Feb", city:"copenhagen", title:"Copenhagen — day 2: Kronborg Castle",
     items:[{t:"★ Day trip to Kronborg Castle in Helsingør — Hamlet's castle, 45min by train",s:true},{t:"Explore the castle and harbour views"},{t:"Design Museum Danmark (afternoon)"},{t:"Dinner in the city"}], cost:"Kronborg trip ~A$160pp" },
   { n:22, date:"Fri 19 Feb", city:"copenhagen", title:"Copenhagen — day 3: Rosenborg & Louisiana",
-    items:[{t:"★ Louisiana Museum of Modern Art — 45min by train, world-renowned",s:true},{t:"Rosenborg Castle and the Royal Crown Jewels"},{t:"Farewell Scandinavian dinner"},{t:"Pack for final travel day tomorrow"}], cost:"Louisiana + Rosenborg ~A$80pp" },
-  { n:23, date:"Sat 20 Feb", city:"bristol",    title:"Copenhagen → Bristol",
-    items:[{t:"Fly CPH→BRS ~2hrs (Ryanair, easyJet, or SAS)"},{t:"Arrive Bristol"},{t:"Own arrangements from here — family and friends"}], cost:"Flight ~A$350pp" },
+    items:[{t:"★ Louisiana Museum of Modern Art — 45min by train, world-renowned",s:true},{t:"Rosenborg Castle and the Royal Crown Jewels"},{t:"Dinner in the city"}], cost:"Louisiana + Rosenborg ~A$80pp" },
+  { n:23, date:"Sat 20 Feb", city:"copenhagen", title:"Copenhagen, day 4: slow day",
+    items:[{t:"Extra night added so the Bristol flight could be Sunday"},{t:"Relaxed morning, revisit a favourite spot or the Tivoli area"},{t:"Farewell Scandinavian dinner"},{t:"Pack and early night, the flight is 09:25 tomorrow"}], cost:"" },
+  { n:24, date:"Sun 21 Feb", city:"bristol",    title:"Copenhagen → Bristol", booked:true,
+    items:[{t:"Ryanair FR746 departs CPH 09:25, arrives Bristol 10:30"},{t:"Plus fare: 20 kg checked bag each (not 23 kg), plus priority and a 10 kg cabin bag"},{t:"Check in online first; if the boarding pass says a document check is needed, visit the Ryanair desk before security"},{t:"UK ETA must be approved before this flight"},{t:"Own arrangements from here, family and friends"}], cost:"✓ BOOKED: DKK 1,141.52 for both (~A$135pp)" },
 ];
 
 const BASE_COSTS = [
@@ -557,7 +559,7 @@ const BASE_COSTS = [
     ["TOS→BGO via Oslo (Norwegian/Widerøe)", 520, false],
     ["BGO→OSL (flight or train)", 220, false],
     ["OSL→CPH (flight or train)", 250, false],
-    ["CPH→BRS (Ryanair/easyJet/SAS)", 350, false],
+    ["CPH→BRS Ryanair FR746, Sun 21 Feb (Plus fare + priority), CONFIRMED & PAID", 135, true],
     ["Return: LHR→MEL (estimate, one-way premium)", 2600, false],
   ]},
   { cat:"Accommodation (per person, twin share)", rows:[
@@ -565,7 +567,7 @@ const BASE_COSTS = [
     ["Tromsø — 5 nights (central hotel, aurora peak season, ~A$360pp/night)", 1800],
     ["Bergen — 4 nights (central hotel, Feb is off-peak, ~A$210pp/night)", 840],
     ["Oslo — 4 nights (central hotel, Feb is off-peak, ~A$260pp/night)", 1040],
-    ["Copenhagen — 4 nights (central hotel, Feb is cheapest month, ~A$200pp/night)", 800],
+    ["Copenhagen, 5 nights (Hotel Alexandra, Tue 16 to Sun 21 Feb)", 464],
   ]},
   { cat:"Tours & experiences", rows:[
     ["Chasing Lights minibus aurora tour ×3 nights", 1020],
@@ -582,17 +584,17 @@ const BASE_COSTS = [
     ["Tromsø 5 days (~A$200/day — Norway is expensive)", 1000],
     ["Bergen 4 days (~A$190/day)", 760],
     ["Oslo 4 days (~A$210/day — most expensive city)", 840],
-    ["Copenhagen 4 days (~A$160/day)", 640],
+    ["Copenhagen 5 days (~A$160/day)", 800],
   ]},
   { cat:"Other", rows:[
-    ["Travel insurance — senior comprehensive policy (70s, 23 days, Europe)", 1050],
+    ["Travel insurance — senior comprehensive policy (70s, 24 days, Europe)", 1050],
     ["Checked bag fees — 5 internal European legs (~A$70/bag/flight)", 350],
     ["City transport & airport transfers (Helsinki, Oslo, Bergen, Bristol)", 250],
   ]},
 ];
 
 const SIMPLIFY_OPTIONS = [
-  { id:"no_cph",  label:"Drop Copenhagen",           saving:1790, desc:"Fly OSL→BRS direct instead. Saves 4 nights' accommodation, 2 flights, and 4 days' food. Still 5 great cities." },
+  { id:"no_cph",  label:"Drop Copenhagen",           saving:1790, desc:"Fly OSL→BRS direct instead. Saves 5 nights' accommodation, 2 flights, and 5 days' food. Still 5 great cities." },
   { id:"no_hel2", label:"Skip Helsinki city stay",  saving:980,  desc:"Stay at airport hotel Sat night only, fly TOS Monday instead. Saves 3 hotel nights + 3 days food. Removes Suomenlinna and city days." },
   { id:"chase2",  label:"2 aurora chases, not 3",    saving:340,  desc:"Book 3, keep 2. The free 24hr cancellation policy means this is risk-free — cancel the 3rd if satisfied." },
   { id:"prem_eco",label:"Upgrade to Premium Economy",saving:-1103,desc:"Costs A$1,103 more pp on the main MEL→HEL flight, but makes 26+ hours in the air much more comfortable." },
@@ -741,7 +743,7 @@ const STOPS = [
   { num:5, city:"Oslo",        country:"Norway",   nights:4, type:"City stay",
     lat:59.914, lng:10.752, color:"#3C3489", bg:"#EEEDFE",
     info:["★ Viking Ship Museum","Vigeland Sculpture Park (200+ sculptures, free)","Fram Museum & National Museum"] },
-  { num:6, city:"Copenhagen",  country:"Denmark",  nights:4, type:"City stay",
+  { num:6, city:"Copenhagen",  country:"Denmark",  nights:5, type:"City stay",
     lat:55.676, lng:12.568, color:"#993556", bg:"#FBEAF0",
     info:["Nyhavn canal walk & dinner","★ Kronborg Castle day trip (Hamlet's castle)","★ Louisiana Museum of Modern Art"] },
   { num:7, city:"Bristol",     country:"UK",       nights:0, type:"Final destination",
